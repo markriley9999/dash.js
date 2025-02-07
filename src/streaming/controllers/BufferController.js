@@ -860,14 +860,26 @@ function BufferController(config) {
         // No need to check buffer if type is not audio or video (for example if several errors occur during text parsing, so that the buffer cannot be filled, no error must occur on video playback)
         if (type !== Constants.AUDIO && type !== Constants.VIDEO) return;
 
+        //If the player is in low latency mode, use the lowLatencyStallThreshold
+        if (playbackController.getLowLatencyModeEnabled()) {
+            if ((bufferLevel <= settings.get().streaming.buffer.lowLatencyStallThreshold) && !isBufferingCompleted) {
+                _notifyBufferStateChanged(MetricsConstants.BUFFER_EMPTY);
+            } else {
+                if (isBufferingCompleted || bufferLevel > settings.get().streaming.buffer.lowLatencyStallThreshold) {
+                    _notifyBufferStateChanged(MetricsConstants.BUFFER_LOADED);
+                }
+            }
 
-        //Set stall threshold based on player mode
-        const stallThreshold = playbackController.getLowLatencyModeEnabled() ? settings.get().streaming.buffer.lowLatencyStallThreshold : settings.get().streaming.buffer.stallThreshold;
-
-        if ((bufferLevel <= stallThreshold) && !isBufferingCompleted) {
-            _notifyBufferStateChanged(MetricsConstants.BUFFER_EMPTY);
-        } else if (isBufferingCompleted || bufferLevel > stallThreshold) {
-            _notifyBufferStateChanged(MetricsConstants.BUFFER_LOADED);
+        }
+        //If the player is not im low latency mode, use the stallThreshold
+        else {
+            if ((bufferLevel <= settings.get().streaming.buffer.stallThreshold) && !isBufferingCompleted) {
+                _notifyBufferStateChanged(MetricsConstants.BUFFER_EMPTY);
+            } else {
+                if (isBufferingCompleted || bufferLevel > settings.get().streaming.buffer.stallThreshold) {
+                    _notifyBufferStateChanged(MetricsConstants.BUFFER_LOADED);
+                }
+            }
         }
     }
 
