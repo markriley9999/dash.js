@@ -327,6 +327,9 @@ app.controller('DashController', ['$scope', '$window', 'sources', 'contributors'
     $scope.cmcdMode = 'query';
     $scope.cmcdAllKeys = ['br', 'd', 'ot', 'tb', 'bl', 'dl', 'mtp', 'nor', 'nrr', 'su', 'bs', 'rtp', 'cid', 'pr', 'sf', 'sid', 'st', 'v']
 
+    $scope.stallThreshold = 0.3;
+    $scope.lowLatencyStallThreshold = 0.3;
+
     // Persistent license
     $scope.persistentSessionId = {};
     $scope.selectedKeySystem = null;
@@ -811,17 +814,114 @@ app.controller('DashController', ['$scope', '$window', 'sources', 'contributors'
         });
     };
 
-    $scope.updateInitialLanguageAudio = function () {
-        $scope.player.setInitialMediaSettingsFor('audio', {
-            lang: $scope.initialSettings.audio
+    $scope.updateStallThreshold = function () {
+        $scope.player.updateSettings({
+            streaming: {
+                buffer: {
+                    stallThreshold: parseFloat($scope.stallThreshold)
+                }
+            }
         });
-    };
+    }
+
+    $scope.updateLowLatencyStallThreshold = function () {
+        $scope.player.updateSettings({
+            streaming: {
+                buffer: {
+                    lowLatencyStallThreshold: parseFloat($scope.lowLatencyStallThreshold)
+                }
+            }
+        });
+    }
 
     $scope.updateInitialRoleVideo = function () {
         $scope.player.setInitialMediaSettingsFor('video', {
             role: $scope.initialSettings.video
         });
     };
+
+    $scope.updateInitialLanguageAudio = function () {
+        var settings = $scope.player.getInitialMediaSettingsFor('audio') || {};
+        $scope.player.setInitialMediaSettingsFor('audio', Object.assign(settings, {
+            lang: $scope.initialSettings.audioLang
+        }));
+    };
+
+    $scope.updateInitialRoleAudio = function () {
+        var settings = $scope.player.getInitialMediaSettingsFor('audio') || {};
+        $scope.player.setInitialMediaSettingsFor('audio', Object.assign(settings, {
+            role: $scope.initialSettings.audioRole
+        }));
+    };
+
+    $scope._convertRoleScheme = function (setting) {
+        var scheme = undefined;
+        switch (setting) {
+            case 'MPEG':
+                scheme = 'urn:mpeg:dash:role:2011';
+                break;
+            case 'DVB':
+                scheme = 'urn:tva:metadata:cs:AudioPurposeCS:2007';
+                break;
+        }
+        return scheme;
+    }
+
+    $scope._backconvertRoleScheme = function (setting) {
+        var scheme = 'off';
+
+        if (setting) {
+            scheme = undefined;
+            switch (setting.schemeIdUri) {
+                case 'urn:mpeg:dash:role:2011':
+                    scheme = 'MPEG';
+                    break;
+                case 'urn:tva:metadata:cs:AudioPurposeCS:2007':
+                    scheme = 'DVB';
+                    break;
+            }
+        }
+        return scheme;
+    }
+
+    $scope._genSettingsAudioAccessibility = function (scheme, value) {
+        if (scheme && scheme !== 'off') {
+            return {
+                schemeIdUri: $scope._convertRoleScheme(scheme),
+                value: value
+            };
+        }
+        return {};
+    }
+
+    $scope.updateInitialAccessibilityAudio = function () {
+        var settings = $scope.player.getInitialMediaSettingsFor('audio') || {};
+        var scheme = $scope.initialSettings.audioAccessibilityScheme;
+
+        if (scheme === 'off') {
+            scheme = 'MPEG';
+            $scope.initialSettings.audioAccessibilityScheme = scheme;
+        }
+
+        $scope.player.setInitialMediaSettingsFor('audio', Object.assign(settings, {
+            accessibility: $scope._genSettingsAudioAccessibility(scheme, $scope.initialSettings.audioAccessibility)
+        }));
+    };
+
+    $scope.updateInitialAccessibilitySchemeAudio = function (s) {
+        var settings = $scope.player.getInitialMediaSettingsFor('audio') || {};
+        var scheme = $scope.initialSettings.audioAccessibilityScheme;
+
+        if (scheme === 'off') {
+            delete settings.accessibility;
+            $scope.player.setInitialMediaSettingsFor('audio', settings);
+            $scope.initialSettings.audioAccessibility = null;
+        } else {
+            $scope.player.setInitialMediaSettingsFor('audio', Object.assign(settings, {
+                accessibility: $scope._genSettingsAudioAccessibility(scheme, $scope.initialSettings.audioAccessibility)
+            }));
+        }
+    }
 
     $scope.updateInitialLanguageText = function () {
         $scope.player.setInitialMediaSettingsFor('text', {
@@ -1090,6 +1190,16 @@ app.controller('DashController', ['$scope', '$window', 'sources', 'contributors'
         const maxBitrate = parseInt($scope.maxVideoBitrate);
         if (!isNaN(maxBitrate)) {
             config.streaming.abr.maxBitrate = { 'video': maxBitrate };
+        }
+
+        const stallThreshold = parseFloat($scope.stallThreshold);
+        if (!isNaN(stallThreshold)) {
+            config.streaming.buffer.stallThreshold = stallThreshold;
+        }
+
+        const lowLatencyStallThreshold = parseFloat($scope.lowLatencyStallThreshold);
+        if (!isNaN(lowLatencyStallThreshold)) {
+            config.streaming.buffer.lowLatencyStallThreshold = lowLatencyStallThreshold;
         }
 
         config.streaming.cmcd.sid = $scope.cmcdSessionId ? $scope.cmcdSessionId : null;
@@ -1855,7 +1965,32 @@ app.controller('DashController', ['$scope', '$window', 'sources', 'contributors'
                 case 'languageAudio':
                     $scope.player.setInitialMediaSettingsFor('audio', {
                         lang: $scope.handleQueryParameters(value)
-                    });
+                    }));
+                    break;
+                case 'roleAudio':
+                    var settings = $scope.player.getInitialMediaSettingsFor('audio') || {};
+                    $scope.player.setInitialMediaSettingsFor('audio', Object.assign(settings, {
+                        role: $scope.handleQueryParameters(value)
+                    }));
+                    break;
+                case 'accessibilityAudio':
+                    var settings = $scope.player.getInitialMediaSettingsFor('audio') || {};
+                    $scope.initialSettings.audioAccessibility = $scope.handleQueryParameters(value);
+                    $scope.player.setInitialMediaSettingsFor('audio', Object.assign(settings, {
+                        accessibility: $scope.handleQueryParameters(value)
+                    }));
+                    break;
+                case 'accessibilitySchemeAudio':
+                    var settings = $scope.player.getInitialMediaSettingsFor('audio') || {};
+                    var scheme = $scope.handleQueryParameters(value);
+
+                    $scope.initialSettings.audioAccessibilityScheme = scheme;
+                    if (scheme === 'off') {
+                        delete settings.accessibility;
+                    } else {
+                        Object.assign(settings, { accessibility: $scope._genSettingsAudioAccessibility(scheme, $scope.initialSettings.audioAccessibility) });
+                    }
+                    $scope.player.setInitialMediaSettingsFor('audio', settings);
                     break;
                 case 'roleVideo':
                     $scope.player.setInitialMediaSettingsFor('video', {
@@ -2223,6 +2358,12 @@ app.controller('DashController', ['$scope', '$window', 'sources', 'contributors'
         $scope.useSuggestedPresentationDelay = currentConfig.streaming.delay.useSuggestedPresentationDelay;
     }
 
+    function setStallThresholdOptions() {
+        var currentConfig = $scope.player.getSettings();
+        $scope.stallThreshold = currentConfig.streaming.buffer.stallThreshold;
+        $scope.lowLatencyStallThreshold = currentConfig.streaming.buffer.lowLatencyStallThreshold;
+    }
+
     function setInitialSettings() {
         var currentConfig = $scope.player.getSettings();
         if (currentConfig.streaming.abr.initialBitrate.video !== -1) {
@@ -2373,6 +2514,7 @@ app.controller('DashController', ['$scope', '$window', 'sources', 'contributors'
             setDrmOptions();
             setTextOptions();
             setLiveDelayOptions();
+            setStallThresholdOptions()
             setInitialSettings();
             setTrackSwitchModeSettings();
             setInitialLogLevel();
