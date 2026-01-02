@@ -28,17 +28,21 @@
  *  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  *  POSSIBILITY OF SUCH DAMAGE.
  */
-import Constants from '../constants/Constants';
-import FactoryMaker from '../../core/FactoryMaker';
-import TextSourceBuffer from './TextSourceBuffer';
-import TextTracks from './TextTracks';
-import VTTParser from '../utils/VTTParser';
-import VttCustomRenderingParser from '../utils/VttCustomRenderingParser';
-import TTMLParser from '../utils/TTMLParser';
-import EventBus from '../../core/EventBus';
-import Events from '../../core/events/Events';
-import MediaPlayerEvents from '../../streaming/MediaPlayerEvents';
-import {checkParameterType} from '../utils/SupervisorTools';
+
+import Constants from '../constants/Constants.js';
+import FactoryMaker from '../../core/FactoryMaker.js';
+import TextSourceBuffer from './TextSourceBuffer.js';
+import TextTracks from './TextTracks.js';
+import VTTParser from '../utils/VTTParser.js';
+import VttCustomRenderingParser from '../utils/VttCustomRenderingParser.js';
+import TTMLParser from '../utils/TTMLParser.js';
+import EventBus from '../../core/EventBus.js';
+import Debug from '../../core/Debug.js';
+import Events from '../../core/events/Events.js';
+import MediaPlayerEvents from '../../streaming/MediaPlayerEvents.js';
+import { checkParameterType } from '../utils/SupervisorTools.js';
+import DVBFonts from './DVBFonts.js';
+import DashConstants from '../../dash/constants/DashConstants.js';
 
 function TextController(config) {
 
@@ -277,6 +281,10 @@ function TextController(config) {
         // For external time text file, the only action needed to change a track is marking the track mode to showing.
         // Fragmented text tracks need the additional step of calling TextController.setTextTrack();
         allTracksAreDisabled = idx === -1;
+
+        if (allTracksAreDisabled) {
+            eventBus.trigger(Events.BUFFER_LEVEL_UPDATED, { mediaType: Constants.TEXT, bufferLevel: -1 }, { streamId, mediaType: Constants.TEXT });
+        }
 
         if (allTracksAreDisabled && mediaController) {
             mediaController.saveTextSettingsDisabled();
