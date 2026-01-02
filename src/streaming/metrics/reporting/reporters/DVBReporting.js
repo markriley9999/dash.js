@@ -48,6 +48,7 @@ function DVBReporting(config) {
         reportingUrl,
         rangeController;
 
+    let settings = Settings(context).getInstance();
     let USE_DRAFT_DVB_SPEC = true;
     let allowPendingRequestsToCompleteOnReset = true;
     let pendingRequests = [];
@@ -143,13 +144,13 @@ function DVBReporting(config) {
 
         rangeController = rc;
 
-        reportingUrl = settings.get().streaming.dvbReporting.reportingUrl || entry.dvbReportingUrl;
+        reportingUrl = settings.get().streaming.dvbReporting.reportingUrl || entry.dvb_reportingUrl;
 
         // If a required attribute is missing, the Reporting descriptor may
         // be ignored by the Player
         if (!reportingUrl) {
             throw new Error(
-                'required parameter missing (dvb:reportingUrl)'
+                'MPD parameter missing "dvb:reportingUrl" or URL not provided in player settings'
             );
         }
 
@@ -188,9 +189,9 @@ function DVBReporting(config) {
     }
 
     instance = {
-        report:     report,
+        report: report,
         initialize: initialize,
-        reset:      reset
+        reset: reset
     };
 
     setup();
