@@ -83,6 +83,31 @@
                                        step="0.05" max="0.0" min="-0.5">
                             </div>
                         </div>
+
+                        <div class="col-md-6">
+                            <h6>Step Parameters</h6>
+                            <div class="input-group input-group-sm mb-3">
+                                <span class="input-group-text">Start Min</span>
+                                <input type="number" id="step-start-min" class="form-control" value="1"
+                                        step="0.05" max="30.0" min="0.0" >
+                            </div>
+                            <div class="input-group input-group-sm mb-3">
+                                <span class="input-group-text">Start Max</span>
+                                <input type="number" id="step-start-max" class="form-control" value="1"
+                                       step="0.05" max="30.0" min="0.0" >
+                            </div>
+                            <div class="input-group input-group-sm mb-3">
+                                <span class="input-group-text">Stop Min</span>
+                                <input type="number" id="step-stop-min" class="form-control" value="0.1"
+                                        step="0.05" max="30.0" min="0.0">
+                            </div>
+                            <div class="input-group input-group-sm mb-3">
+                                <span class="input-group-text">Stop Max</span>
+                                <input type="number" id="step-stop-max" class="form-control" value="0.1"
+                                        step="0.05" max="30.0" min="0.0">
+                            </div>
+                        </div>
+
                         <div class="col-md-3">
                             <h6>ABR - General</h6>
                             <div class="form-check">
@@ -151,9 +176,23 @@
                                     AbandonRequestRule
                                 </label>
                             </div>
-                        </div>
-                        <div class="col-md-3">
-                            <h6>Catchup mechanism</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="abr-lolp">
+                                <label class="form-check-label" for="abr-lolp">
+                                    LoLPRule
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="abr-l2a">
+                                <label class="form-check-label" for="abr-l2a">
+                                    L2aRule
+                                </label>
+                            </div>
+
+                            </div>
+                            <div class="col-md-3">
+
+                            <h6 class="mt-4">Catchup mechanism</h6>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="catchup"
                                        value="liveCatchupModeDefault" id="liveCatchupModeDefault"
@@ -171,13 +210,24 @@
                                 </label>
                             </div>
                             <div class="form-check">
+                                <input class="form-check-input" type="radio" name="catchup"
+                                       value="liveCatchupModeStep"
+                                       id="liveCatchupModeStep">
+                                <label class="form-check-label" for="liveCatchupModeStep">
+                                    Step based
+                                </label>
+                            </div>
+                            <div class="form-check">
                                 <input class="form-check-input" type="checkbox" id="live-catchup-enabled"
                                        checked>
                                 <label class="form-check-label" for="live-catchup-enabled">
                                     Enabled
                                 </label>
                             </div>
-                            <h6 class="mt-4">Throughput calculation</h6>
+
+                        </div>
+                        <div class="col-md-3">
+                            <h6 >Additional APIs</h6>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="throughput-calc"
                                        value="abrFetchThroughputCalculationDownloadedData"
@@ -202,6 +252,80 @@
                                        id="abrFetchThroughputCalculationAAST">
                                 <label class="form-check-label" for="abrFetchThroughputCalculationAAST">
                                     AAST decisioning
+                                </label>
+                            </div>
+
+                            </div>
+                            <div class="col-md-3">
+
+                            <h6>Throughput Estimation Mode</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="throughput-estimation"
+                                       value="throughputCalculationModeEwma"
+                                       id="throughputCalculationModeEwma" checked>
+                                <label class="form-check-label"
+                                       for="throughputCalculationModeEwma">
+                                    Exponential Weighted Moving Average (EWMA)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="throughput-estimation"
+                                       value="throughputCalculationModeZlema"
+                                       id="throughputCalculationModeZlema"
+                                >
+                                <label class="form-check-label" for="throughputCalculationModeZlema">
+                                    Zero-Latency Exponential Moving Average (ZLEMA)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="throughput-estimation"
+                                       value="throughputCalculationModeArithmeticMean"
+                                       id="throughputCalculationModeArithmeticMean">
+                                <label class="form-check-label" for="throughputCalculationModeArithmeticMean">
+                                    Arithmetic Mean
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="throughput-estimation"
+                                       value="throughputCalculationModeByteSizeWeightedArithmeticMean"
+                                       id="throughputCalculationModeByteSizeWeightedArithmeticMean">
+                                <label class="form-check-label"
+                                       for="throughputCalculationModeByteSizeWeightedArithmeticMean">
+                                    Byte Size Weighted Arithmetic Mean
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="throughput-estimation"
+                                       value="throughputCalculationModeDateWeightedArithmeticMean"
+                                       id="throughputCalculationModeDateWeightedArithmeticMean">
+                                <label class="form-check-label"
+                                       for="throughputCalculationModeDateWeightedArithmeticMean">
+                                    Date Weighted Arithmetic Mean
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="throughput-estimation"
+                                       value="throughputCalculationModeHarmonicMean"
+                                       id="throughputCalculationModeHarmonicMean">
+                                <label class="form-check-label" for="throughputCalculationModeHarmonicMean">
+                                    Harmonic Mean
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="throughput-estimation"
+                                       value="throughputCalculationModeByteSizeWeightedHarmonicMean"
+                                       id="throughputCalculationModeByteSizeWeightedHarmonicMean">
+                                <label class="form-check-label"
+                                       for="throughputCalculationModeByteSizeWeightedHarmonicMean">
+                                    Byte Size Weighted Harmonic Mean
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="throughput-estimation"
+                                       value="throughputCalculationModeDateWeightedHarmonicMean"
+                                       id="throughputCalculationModeDateWeightedHarmonicMean">
+                                <label class="form-check-label" for="throughputCalculationModeDateWeightedHarmonicMean">
+                                    Date Weighted Harmonic Mean
                                 </label>
                             </div>
                         </div>

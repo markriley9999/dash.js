@@ -34,10 +34,20 @@ App.prototype._setDomElements = function () {
     this.domElements.settings.maxCatchupPlaybackRate = document.getElementById('max-catchup-playback-rate');
     this.domElements.settings.minCatchupPlaybackRate = document.getElementById('min-catchup-playback-rate');
     this.domElements.settings.catchupEnabled = document.getElementById('live-catchup-enabled');
-    this.domElements.settings.abrAdditionalInsufficientBufferRule = document.getElementById('abr-additional-insufficient')
-    this.domElements.settings.abrAdditionalDroppedFramesRule = document.getElementById('abr-additional-dropped');
-    this.domElements.settings.abrAdditionalAbandonRequestRule = document.getElementById('abr-additional-abandon');
-    this.domElements.settings.abrAdditionalSwitchHistoryRule = document.getElementById('abr-additional-switch');
+
+    this.domElements.settings.minStartStepParameters = document.getElementById('step-start-min');
+    this.domElements.settings.maxStartStepParameters = document.getElementById('step-start-max');
+    this.domElements.settings.minStopStepParameters = document.getElementById('step-stop-min');
+    this.domElements.settings.maxStopStepParameters = document.getElementById('step-stop-max');
+
+    this.domElements.settings.abrThroughputRule = document.getElementById('abr-throughput')
+    this.domElements.settings.abrBolaRule = document.getElementById('abr-bola')
+    this.domElements.settings.abrInsufficientBufferRule = document.getElementById('abr-insufficient')
+    this.domElements.settings.abrDroppedFramesRule = document.getElementById('abr-dropped');
+    this.domElements.settings.abrAbandonRequestRule = document.getElementById('abr-abandon');
+    this.domElements.settings.abrSwitchHistoryRule = document.getElementById('abr-switch');
+    this.domElements.settings.abrLoLPRule = document.getElementById('abr-lolp');
+    this.domElements.settings.abrL2ARule = document.getElementById('abr-l2a');
     this.domElements.settings.targetLatency = document.getElementById('target-latency');
     this.domElements.settings.exportSettingsUrl = document.getElementById('export-settings-url');
 
@@ -86,6 +96,9 @@ App.prototype._applyParameters = function () {
     var settings = this._getCurrentSettings();
 
     this.player.updateSettings({
+        debug: {
+            logLevel: dashjs.Debug.LOG_LEVEL_DEBUG
+        },
         streaming: {
             delay: {
                 liveDelay: settings.targetLatency
@@ -97,6 +110,10 @@ App.prototype._applyParameters = function () {
                 playbackRate: {
                     min: settings.minCatchupPlaybackRate,
                     max: settings.maxCatchupPlaybackRate
+                },
+                step: {
+                    start: { min: settings.minStartStepParameters, max: settings.maxStartStepParameters },
+                    stop: { min: settings.minStopStepParameters, max: settings.maxStopStepParameters }
                 },
                 mode: settings.catchupMechanism
             },
@@ -161,8 +178,20 @@ App.prototype._adjustSettingsByUrlParameters = function () {
         if (params.maxCatchupPlaybackRate !== undefined) {
             this.domElements.settings.maxCatchupPlaybackRate.value = parseFloat(params.maxCatchupPlaybackRate).toFixed(2);
         }
-        if (params.abrAdditionalInsufficientBufferRule !== undefined) {
-            this.domElements.settings.abrAdditionalInsufficientBufferRule.checked = params.abrAdditionalInsufficientBufferRule === 'true';
+        if (params.minStartStepParameters !== undefined) {
+            this.domElements.settings.minStartStepParameters.value = parseFloat(params.minStartStepParameters).toFixed(2);
+        }
+        if (params.maxStartStepParameters !== undefined) {
+            this.domElements.settings.maxStartStepParameters.value = parseFloat(params.maxStartStepParameters).toFixed(2);
+        }
+        if (params.minStopStepParameters !== undefined) {
+            this.domElements.settings.minStopStepParameters.value = parseFloat(params.minStopStepParameters).toFixed(2);
+        }
+        if (params.maxStopStepParameters !== undefined) {
+            this.domElements.settings.maxStopStepParameters.value = parseFloat(params.maxStopStepParameters).toFixed(2);
+        }
+        if (params.abrThroughputRule !== undefined) {
+            this.domElements.settings.abrThroughputRule.checked = params.abrThroughputRule === 'true';
         }
         if (params.abrAdditionalAbandonRequestRule !== undefined) {
             this.domElements.settings.abrAdditionalAbandonRequestRule.checked = params.abrAdditionalAbandonRequestRule === 'true';
@@ -195,10 +224,18 @@ App.prototype._getCurrentSettings = function () {
     var liveThreshold = parseFloat(this.domElements.settings.liveThreshold.value, 10);
     var minCatchupPlaybackRate = parseFloat(this.domElements.settings.minCatchupPlaybackRate.value, 10);
     var maxCatchupPlaybackRate = parseFloat(this.domElements.settings.maxCatchupPlaybackRate.value, 10);
-    var abrAdditionalInsufficientBufferRule = this.domElements.settings.abrAdditionalInsufficientBufferRule.checked;
-    var abrAdditionalDroppedFramesRule = this.domElements.settings.abrAdditionalDroppedFramesRule.checked;
-    var abrAdditionalAbandonRequestRule = this.domElements.settings.abrAdditionalAbandonRequestRule.checked;
-    var abrAdditionalSwitchHistoryRule = this.domElements.settings.abrAdditionalSwitchHistoryRule.checked;
+    var minStartStepParameters = parseFloat(this.domElements.settings.minStartStepParameters.value, 10);
+    var maxStartStepParameters = parseFloat(this.domElements.settings.maxStartStepParameters.value, 10);
+    var minStopStepParameters = parseFloat(this.domElements.settings.minStopStepParameters.value, 10);
+    var maxStopStepParameters = parseFloat(this.domElements.settings.maxStopStepParameters.value, 10);
+    var abrThroughputRule = this.domElements.settings.abrThroughputRule.checked;
+    var abrBolaRule = this.domElements.settings.abrBolaRule.checked;
+    var abrInsufficientBufferRule = this.domElements.settings.abrInsufficientBufferRule.checked;
+    var abrDroppedFramesRule = this.domElements.settings.abrDroppedFramesRule.checked;
+    var abrAbandonRequestRule = this.domElements.settings.abrAbandonRequestRule.checked;
+    var abrSwitchHistoryRule = this.domElements.settings.abrSwitchHistoryRule.checked;
+    var abrLoLPRule = this.domElements.settings.abrLoLPRule.checked;
+    var abrL2ARule = this.domElements.settings.abrL2ARule.checked;
     var catchupEnabled = this.domElements.settings.catchupEnabled.checked;
     var abrGeneral = document.querySelector('input[name="abr-general"]:checked').value;
     var catchupMechanism = document.querySelector('input[name="catchup"]:checked').value;
@@ -210,11 +247,18 @@ App.prototype._getCurrentSettings = function () {
         maxDrift,
         minCatchupPlaybackRate,
         maxCatchupPlaybackRate,
-        abrGeneral,
-        abrAdditionalInsufficientBufferRule,
-        abrAdditionalDroppedFramesRule,
-        abrAdditionalAbandonRequestRule,
-        abrAdditionalSwitchHistoryRule,
+        minStartStepParameters,
+        maxStartStepParameters,
+        minStopStepParameters,
+        maxStopStepParameters,
+        abrThroughputRule,
+        abrBolaRule,
+        abrInsufficientBufferRule,
+        abrDroppedFramesRule,
+        abrAbandonRequestRule,
+        abrSwitchHistoryRule,
+        abrLoLPRule,
+        abrL2ARule,
         catchupMechanism,
         catchupEnabled,
         throughputCalculation
