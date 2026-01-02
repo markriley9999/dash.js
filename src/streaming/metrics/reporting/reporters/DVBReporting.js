@@ -29,9 +29,11 @@
  *  POSSIBILITY OF SUCH DAMAGE.
  */
 
-import MetricSerialiser from '../../utils/MetricSerialiser';
-import RNG from '../../utils/RNG';
-import CustomParametersModel from '../../../models/CustomParametersModel';
+import MetricSerialiser from '../../utils/MetricSerialiser.js';
+import RNG from '../../utils/RNG.js';
+import CustomParametersModel from '../../../models/CustomParametersModel.js';
+import FactoryMaker from '../../../../core/FactoryMaker.js';
+import Settings from '../../../../core/Settings.js';
 
 function DVBReporting(config) {
     config = config || {};
