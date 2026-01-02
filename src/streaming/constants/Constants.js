@@ -129,12 +129,19 @@ class Constants {
          */
         this.ABR_STRATEGY_BOLA = 'abrBola';
 
-        /**
-         *  @constant {string} ABR_STRATEGY_L2A Adaptive bitrate algorithm based on L2A (online learning)
-         *  @memberof Constants#
-         *  @static
-         */
-        this.ABR_STRATEGY_L2A = 'abrL2A';
+    /**
+     *  @constant {string} LIVE_CATCHUP_MODE_STEP Throughput calculation based on moof parsing
+     *  @memberof Constants#
+     *  @static
+     */
+    LIVE_CATCHUP_MODE_STEP: 'liveCatchupModeStep',
+
+    /**
+     *  @constant {string} MOVING_AVERAGE_SLIDING_WINDOW Moving average sliding window
+     *  @memberof Constants#
+     *  @static
+     */
+    MOVING_AVERAGE_SLIDING_WINDOW: 'slidingWindow',
 
         /**
          *  @constant {string} ABR_STRATEGY_LoLP Adaptive bitrate algorithm based on LoL+
