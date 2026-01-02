@@ -30,11 +30,12 @@
  */
 import FactoryMaker from './FactoryMaker';
 import Utils from './Utils.js';
-import Debug from '../core/Debug';
-import Constants from '../streaming/constants/Constants';
-import {HTTPRequest} from '../streaming/vo/metrics/HTTPRequest';
-import EventBus from './EventBus';
-import Events from './events/Events';
+import Debug from '../core/Debug.js';
+import Constants from '../streaming/constants/Constants.js';
+import { HTTPRequest } from '../streaming/vo/metrics/HTTPRequest.js';
+import EventBus from './EventBus.js';
+import Events from './events/Events.js';
+import SwitchRequest from '../streaming/rules/SwitchRequest.js';
 
 /** @module Settings
  * @description Define the configuration parameters of Dash.js MediaPlayer.
@@ -239,7 +240,20 @@ import Events from './events/Events';
  *                    applyMb: false,
  *                    etpWeightRatio: 0
  *                }
- *           }
+ *            },
+ *            enhancement: {
+ *                enabled: false,
+ *                codecs: ['lvc1']
+ *            },
+ *            defaultSchemeIdUri: {
+ *                viewpoint: '',
+ *                audioChannelConfiguration: 'urn:mpeg:mpegB:cicp:ChannelConfiguration',
+ *                role: 'urn:mpeg:dash:role:2011',
+ *                accessibility: 'urn:mpeg:dash:role:2011'
+ *            },
+ *            dvbReporting: {
+ *                reportingUrl: null,
+ *            },
  *          },
  *          errors: {
  *            recoverAttempts: {
@@ -736,6 +750,22 @@ import Events from './events/Events';
  */
 
 /**
+ * @typedef {Object} module:Settings~DvbReportingSettings
+ * @property {string} [reportingUrl]
+ * Override DVB reporting url in manifest with a custom one
+ */
+
+/**
+ * @typedef {Object} EnhancementSettings
+ * @property {boolean} [enabled=false]
+ * Enable or disable the scalable enhancement playback (e.g. LCEVC).
+ * @property {Array.<string>} [codecs]
+ * Specifies which scalable enhancement codecs are supported by the player.
+ *
+ * If not specified this value defaults to ['lvc1'].
+ */
+
+/**
  * @typedef {Object} Metrics
  * @property {number} [metricsMaxListDepth=100]
  * Maximum number of metrics that are persisted per type.
@@ -848,6 +878,13 @@ import Events from './events/Events';
  * Settings related to Common Media Client Data reporting.
  * @property {module:Settings~CmsdSettings} cmsd
  * Settings related to Common Media Server Data parsing.
+ * @property {module:Settings~EnhancementSettings} enhancement
+ * Settings related to scalable enhancement playback (e.g. LCEVC).
+ * @property {module:Settings~defaultSchemeIdUri} defaultSchemeIdUri
+ * Default schemeIdUri for descriptor type elements
+ * These strings are used when not provided with setInitialMediaSettingsFor()
+ * @property {module:Settings~DvbReportingSettings} dvbReporting
+ * Settings related to DVB metrics reporting.
  */
 
 
@@ -891,7 +928,26 @@ function Settings() {
             enableManifestTimescaleMismatchFix: false,
             capabilities: {
                 filterUnsupportedEssentialProperties: true,
-                useMediaCapabilitiesApi: false
+                supportedEssentialProperties: [
+                    { schemeIdUri: Constants.FONT_DOWNLOAD_DVB_SCHEME },
+                    { schemeIdUri: Constants.COLOUR_PRIMARIES_SCHEME_ID_URI, value: /1|5|6|7/ },
+                    { schemeIdUri: Constants.URL_QUERY_INFO_SCHEME },
+                    { schemeIdUri: Constants.EXT_URL_QUERY_INFO_SCHEME },
+                    { schemeIdUri: Constants.MATRIX_COEFFICIENTS_SCHEME_ID_URI, value: /0|1|5|6/ },
+                    { schemeIdUri: Constants.TRANSFER_CHARACTERISTICS_SCHEME_ID_URI, value: /1|6|13|14|15/ },
+                    { schemeIdUri: Constants.SEGMENT_SEQUENCE_REPRESENTATION_SCHEME_ID_URI },
+                    ...Constants.THUMBNAILS_SCHEME_ID_URIS.map(ep => {
+                        return { 'schemeIdUri': ep };
+                    })
+                ],
+                useMediaCapabilitiesApi: true,
+                filterVideoColorimetryEssentialProperties: false,
+                filterHDRMetadataFormatEssentialProperties: false,
+                filterAudioChannelConfiguration: false
+            },
+            events: {
+                eventControllerRefreshDelay: 100,
+                deleteEventMessageDataTimeout: 10000
             },
             timeShiftBuffer: {
                 calcFromSegmentTimeline: false,
@@ -1088,6 +1144,19 @@ function Settings() {
                     applyMb: false,
                     etpWeightRatio: 0
                 }
+            },
+            enhancement: {
+                enabled: false,
+                codecs: ['lvc1']
+            },
+            defaultSchemeIdUri: {
+                viewpoint: '',
+                audioChannelConfiguration: 'urn:mpeg:mpegB:cicp:ChannelConfiguration',
+                role: 'urn:mpeg:dash:role:2011',
+                accessibility: 'urn:mpeg:dash:role:2011'
+            },
+            dvbReporting: {
+                reportingUrl: null,
             }
         },
         errors: {
